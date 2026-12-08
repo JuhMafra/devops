@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iteam-git-lab
+  namespace: girus
+  labels:
+    app: girus-lab-template
+data:
+  lab.yaml: |
+    name: iteam-git
+    title: ITEAM — Git e versionamento
+    description: Treino local sem credenciais, antes do PR real.
+    duration: 30m
+    image: linuxtips/girus-devops:0.1
+    privileged: false
+    tasks:
+    - name: Commit inicial
+      description: Inicie um repositório isolado de treinamento.
+      steps:
+      - Confira `git --version`.
+      - Execute `mkdir -p /tmp/iteam-git && cd /tmp/iteam-git && git init -b main`.
+      - 'Configure identidade local fictícia: `git config user.name "Aluno Lab" && git config user.email aluno@example.invalid`.'
+      - Crie README.md com um título, adicione e faça o primeiro commit.
+      validation:
+      - command: git -C /tmp/iteam-git rev-parse --verify HEAD >/dev/null 2>&1 && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Faça um commit no repositório de treino.
+    - name: Branch e merge
+      description: Pratique integração sem repositório remoto.
+      steps:
+      - Crie a branch `feature/documentacao`, acrescente uma linha ao README e faça commit.
+      - Volte à main e integre com `git merge --no-ff feature/documentacao`.
+      - Observe `git log --oneline --graph --all`. Explique a diferença entre merge local e PR.
+      validation:
+      - command: git -C /tmp/iteam-git merge-base --is-ancestor feature/documentacao main && git -C /tmp/iteam-git rev-list
+          --merges main | grep -q . && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Integre a branch por um merge commit.

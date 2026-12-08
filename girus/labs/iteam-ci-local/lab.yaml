@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iteam-ci-local-lab
+  namespace: girus
+  labels:
+    app: girus-lab-template
+data:
+  lab.yaml: |
+    name: iteam-ci-local
+    title: ITEAM — CI local e preparação para entrega
+    description: Reproduza localmente as etapas de CI em um projeto descartável, sem fingir que é GitHub Actions.
+    duration: 40m
+    image: linuxtips/girus-devops:0.1
+    privileged: true
+    tasks:
+    - name: Build e testes
+      description: Utilize o Node no próprio lab ou em container.
+      steps:
+      - Verifique `docker info` e `node --version`. Se não houver Node local, execute `docker run --rm node:22-alpine
+        node --version`.
+      - Clone o starter do curso publicado ou copie-o para `/tmp/iteam-ci`. Não use credenciais para clone público.
+      - No diretório do starter, execute `npm ci && npm test && npm run build`; caso não exista Node no lab, use `docker
+        run --rm -v "$PWD:/app" -w /app node:22-alpine sh -c "npm ci && npm test && npm run build"`.
+      - Verifique que existe `dist/index.html`. Se o bind mount não funcionar, peça ao professor o método homologado
+        de transferência de arquivos.
+      validation:
+      - command: test -f /tmp/iteam-ci/dist/index.html && grep -q "Painel de Status" /tmp/iteam-ci/dist/index.html &&
+          echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Copie o starter para /tmp/iteam-ci e conclua o build.
+    - name: Falha controlada
+      description: Mostre que testes são um gate, depois restaure.
+      steps:
+      - No treino descartável, faça uma cópia de `src/status.js`; altere availability para retornar 0 sempre. Execute
+        npm test e veja a falha.
+      - Restaure o arquivo original e execute novamente. No seu repositório, a falha e o sucesso precisam ser comprovados
+        por runs reais do GitHub Actions.
+      - Limpe apenas os artefatos do treino quando não precisar mais deles.
+      validation:
+      - command: test -f /tmp/iteam-ci/src/status.js && grep -q "Math.round" /tmp/iteam-ci/src/status.js && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Restaure a implementação original; professor verifica a saída dos testes.

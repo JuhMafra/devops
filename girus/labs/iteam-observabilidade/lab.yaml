@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iteam-observabilidade-lab
+  namespace: girus
+  labels:
+    app: girus-lab-template
+data:
+  lab.yaml: |
+    name: iteam-observabilidade
+    title: ITEAM — Logs, métricas e diagnóstico
+    description: Treine requisições, logs, recursos e recuperação em Nginx local.
+    duration: 35m
+    image: linuxtips/girus-devops:0.1
+    privileged: true
+    tasks:
+    - name: Sinais
+      description: Observe a resposta HTTP e os logs.
+      steps:
+      - Execute `docker run -d --name iteam-obs -p 18080:80 nginx:alpine`. Use somente o container de treino.
+      - Execute `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:18080/` e repita com `/inexistente-iteam`.
+      - Execute `docker logs iteam-obs` e `docker stats --no-stream iteam-obs`. Identifique evento e medição.
+      validation:
+      - command: docker logs iteam-obs 2>&1 | grep -q "GET /inexistente-iteam.*404" && curl -fsS http://localhost:18080/
+          >/dev/null && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Gere um 404 e verifique o HTTP 200 da raiz.
+    - name: Incidente e recuperação
+      description: Simule indisponibilidade e restaure.
+      steps:
+      - Pare `iteam-obs` com `docker stop iteam-obs`. Faça a requisição e registre a falha.
+      - Use `docker ps -a` para diagnosticar. Execute `docker start iteam-obs`, aguarde inicialização e valide HTTP
+        200.
+      - Registre sintoma, hipótese, correção e resultado. Traces são conceituais neste lab; não há rastreamento distribuído.
+      - Após validar esta tarefa, remova o container com `docker rm -f iteam-obs`.
+      validation:
+      - command: test "$(docker inspect -f "{{.State.Running}}" iteam-obs 2>/dev/null)" = true && curl -fsS http://localhost:18080/
+          >/dev/null && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Valide a recuperação antes de remover o container.

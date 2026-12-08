@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iteam-terraform-local-lab
+  namespace: girus
+  labels:
+    app: girus-lab-template
+data:
+  lab.yaml: |
+    name: iteam-terraform-local
+    title: ITEAM — Terraform local sem conta cloud
+    description: Ciclo de vida do recurso terraform_data (Terraform >= 1.4). Não provisiona VM real.
+    duration: 35m
+    image: linuxtips/girus-devops:0.1
+    privileged: true
+    tasks:
+    - name: Estado desejado
+      description: Crie HCL sem provider externo.
+      steps:
+      - Execute `terraform version`. Requer >= 1.4.
+      - 'Crie `/tmp/iteam-tf`, entre nele e escreva main.tf: `terraform { required_version = ">= 1.4.0" }` e um bloco
+        `resource "terraform_data" "lab" { input = "iteam" }`.'
+      - Execute `terraform fmt`, `terraform init`, `terraform validate`.
+      validation:
+      - command: cd /tmp/iteam-tf && terraform validate -no-color >/dev/null && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Crie HCL válido e inicialize.
+    - name: Plan e apply
+      description: Revise o plano e verifique o state.
+      steps:
+      - Em `/tmp/iteam-tf`, execute `terraform plan -out=local.tfplan`, revise e aplique com `terraform apply local.tfplan`.
+      - Execute `terraform state list` e `terraform plan -detailed-exitcode` (código 0 sem mudança). Não envie state
+        ou plano ao Git.
+      validation:
+      - command: cd /tmp/iteam-tf && terraform state list | grep -qx terraform_data.lab && terraform plan -detailed-exitcode
+          -no-color >/dev/null && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Aplique o plano e confirme que não há drift.
+    - name: Destroy
+      description: Remova apenas o recurso local.
+      steps:
+      - Execute `terraform destroy`, revise e confirme.
+      - Verifique que `terraform state list` não lista recursos. Registre evidência antes de encerrar.
+      validation:
+      - command: cd /tmp/iteam-tf && terraform state list >/tmp/iteam-tf/state-list.txt && test ! -s /tmp/iteam-tf/state-list.txt
+          && echo ITEAM_OK
+        expectedOutput: ITEAM_OK
+        errorMessage: Destrua o recurso local e verifique o estado vazio.
