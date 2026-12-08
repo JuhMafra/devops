@@ -27,8 +27,19 @@ Proposta de 32 horas para oito aulas; a carga horária oficial será confirmada 
 
 A Aula 07 é definitiva, com 70 minutos de teoria, 10 minutos de preparação e 160 minutos de prática guiada de Kubernetes no Girus. O projeto Painel de Status continua sem deploy obrigatório em Kubernetes, preservando o critério arquitetural de quando não adotar orquestração.
 
+## Quick Start (alunos)
+Com o **Docker** em execução (Linux, macOS ou Windows via WSL2) e uma conta no GitHub:
+
+```bash
+git clone https://github.com/virgiliojr94/modulo-devops-11.git
+cd modulo-devops-11
+./setup.sh
+```
+
+O script [setup.sh](setup.sh) (referência de compatibilidade: **Girus CLI `v0.6.1`**, sem atualizar automaticamente instalações existentes) verifica sistema operacional, arquitetura e pré-requisitos, pede autorização antes de baixar o instalador oficial do Girus quando ausente, cria (`--skip-port-forward`) ou reutiliza o cluster local dedicado (`kind-girus`) preservando o contexto original do `kubectl`, importa os seis laboratórios do módulo, configura acesso local restrito a `127.0.0.1` (`http://127.0.0.1:8000` e `http://127.0.0.1:8080`, abortando caso detecte exposição preexistente em `0.0.0.0`) e só conclui após validar a API, o proxy `/api/` da interface web e os seis laboratórios carregados. A opção `./setup.sh --yes` dispensa apenas a confirmação do próprio `setup.sh` (na primeira instalação do Girus, o instalador oficial upstream requer terminal interativo e `sudo`).
+
 ## Antes da primeira aula
-Leia [GIRUS.md](GIRUS.md), instale o ambiente no computador pessoal ou no laboratório autorizado e crie uma conta GitHub. Não utilize contas cloud pagas, credenciais institucionais ou dados reais. Os laboratórios podem ser descartáveis: envie seu progresso para o GitHub antes de encerrar cada sessão.
+Execute o Quick Start acima (ou siga o passo a passo manual em [GIRUS.md](GIRUS.md)) no computador pessoal ou no laboratório autorizado e crie uma conta GitHub. Não utilize contas cloud pagas, credenciais institucionais ou dados reais. Os laboratórios podem ser descartáveis: envie seu progresso para o GitHub antes de encerrar cada sessão.
 
 ## Como entregar
 Um único repositório por aluno ou dupla, conforme orientação em sala. Um PR por marco, commits explicativos e evidências reproduzíveis. Veja [ENTREGA.md](ENTREGA.md) e [RUBRICA.md](RUBRICA.md). Entrega parcial conta. Datas e modalidade individual/dupla serão definidas pelo professor.
